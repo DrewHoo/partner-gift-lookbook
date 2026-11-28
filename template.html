@@ -100,6 +100,13 @@ section.dark .sec-head .count{color:var(--tape)}
 .card{background:var(--card);color:var(--ink);border:1.5px solid var(--ink);display:flex;flex-direction:column;position:relative}
 .card.sel{outline:3px solid var(--blue);outline-offset:-1px}
 .card[hidden]{display:none}
+.got{position:absolute;top:10px;right:10px;z-index:2;background:var(--ok-bg);color:var(--ok);font:600 12.5px "IBM Plex Mono",monospace;padding:2px 8px;border:1.5px solid var(--ok)}
+.card.bought{background:#f1ede3}
+.card.bought .media{opacity:.6;filter:grayscale(.6)}
+.card.bought .price{text-decoration:line-through;text-decoration-thickness:1.5px}
+.gotnote{font:600 13px "IBM Plex Mono",monospace;color:var(--ok);padding:11px 0}
+.fchip.gotchip{border-color:var(--ok)}
+.fchip.gotchip[aria-pressed="true"]{background:var(--ok-bg);color:var(--ok)}
 .rank{position:absolute;top:10px;left:10px;z-index:2;background:var(--ink);color:var(--paper);font:600 13px "IBM Plex Mono",monospace;padding:2px 8px}
 .media{background:#fff;border-bottom:1.5px solid var(--ink)}
 .main{aspect-ratio:4/3;width:100%;object-fit:contain;cursor:zoom-in;background:#fff}
@@ -224,8 +231,9 @@ function card(it){
     ? `<img class="main" src="${imgs[0].d}" data-full="${imgs[0].full}" alt="${esc(it.brand+' '+it.name)}" loading="lazy">
       ${imgs.length>1?`<div class="thumbs">${imgs.map((im,i)=>`<img src="${im.t}" data-disp="${im.d}" data-full="${im.full}" class="${i?'':'on'}" alt="" loading="lazy">`).join('')}</div>`:''}`
     : `<div class="noimg"><span>${esc(it.tile||it.name)}</span></div>`;
-  return `<article class="card" id="card-${it.id}" data-id="${it.id}" data-price="${it.price??''}" data-when="${it.when||''}">
-    <span class="rank">#${it.rank}</span>
+  const got = BOUGHT.includes(it.id);
+  return `<article class="card${got?' bought':''}" id="card-${it.id}" data-id="${it.id}" data-price="${it.price??''}" data-when="${it.when||''}" data-got="${got?1:''}">
+    <span class="rank">#${it.rank}</span>${got?`<span class="got">✓ ${esc(COPY.got_badge)}</span>`:''}
     <div class="media">${media}</div>
     <div class="body">
       <div class="shop">${it.brand===it.via?esc(it.brand):esc(it.brand)+' · '+esc(it.via)}</div>
@@ -234,10 +242,10 @@ function card(it){
       <div class="chips">${chips}</div>
       <p class="note">${esc((COPY.notes||{})[it.id]||'')}</p>
       ${it.rating?`<div class="rating">${esc(it.rating)}</div>`:''}
-      <div class="actions">
+      <div class="actions">${got?`<span class="gotnote">${esc(COPY.got_note)}</span>`:`
         <a class="buy" href="${it.url}" target="_blank" rel="noopener">${esc(it.cta||('Buy at '+(host.length>16?it.via:host)))} ↗</a>
         ${[it.also,it.also2].filter(Boolean).map(a=>`<a class="buy alt" href="${a.url}" target="_blank" rel="noopener">${esc(a.label)} ↗</a>`).join('')}
-        ${it.price!=null?`<button class="add" type="button" aria-pressed="false">+ Shortlist</button>`:''}
+        ${it.price!=null?`<button class="add" type="button" aria-pressed="false">+ Shortlist</button>`:''}`}
       </div>
     </div>
   </article>`;
@@ -278,9 +286,9 @@ function render(){
       <div><b>${esc(it.short||it.name)}</b><span>${it.priceLabel?esc(it.priceLabel):money(it.price)}</span></div></a>`).join('');
 
   $('#filters').insertAdjacentHTML('beforeend', TIERS.map(([k,l,f])=>{
-    const n = ITEMS.filter(i=>k==='all'||(i.price!=null&&f(i.price))).length;
+    const n = ITEMS.filter(i=>k==='all'||(!BOUGHT.includes(i.id)&&i.price!=null&&f(i.price))).length;
     return n ? `<button class="fchip" type="button" data-tier="${k}" aria-pressed="${k==='all'}">${l} · ${n}</button>` : '';
-  }).join(''));
+  }).join('') + (BOUGHT.length ? `<button class="fchip gotchip" type="button" data-tier="got" aria-pressed="false">✓ ${esc(COPY.got_filter)} · ${BOUGHT.length}</button>` : ''));
   $('#whens').insertAdjacentHTML('beforeend', WHENS.map(([k,l])=>{
     const n = ITEMS.filter(i=>k==='all'||i.when===k).length;
     return n ? `<button class="fchip" type="button" data-when="${k}" aria-pressed="${k==='all'}">${l} · ${n}</button>` : '';
@@ -291,13 +299,14 @@ function render(){
 let TIER='all', WHEN='all';
 function applyTier(k,w){
   if (k) TIER=k; if (w) WHEN=w; k=TIER;
-  const f = TIERS.find(t=>t[0]===k)[2];
+  const f = k==='got' ? null : TIERS.find(t=>t[0]===k)[2];
   document.querySelectorAll('.fchip').forEach(b=>b.setAttribute('aria-pressed', b.dataset.tier ? b.dataset.tier===TIER : b.dataset.when===WHEN));
   SECS.forEach(sec=>{
     const s = document.getElementById(sec); let n = 0;
     s.querySelectorAll('.card').forEach(c=>{
       const p = c.dataset.price===''?null:+c.dataset.price;
-      const show = (k==='all' || (p!=null && f(p))) && (WHEN==='all' || c.dataset.when===WHEN); c.hidden = !show; if (show) n++;
+      const got = c.dataset.got==='1';
+      const show = (k==='all' || (k==='got' ? got : !got && p!=null && f(p))) && (WHEN==='all' || c.dataset.when===WHEN); c.hidden = !show; if (show) n++;
     });
     $('[data-count]',s).textContent = n + (n===1?' pick':' picks');
     $('.empty',s).hidden = n>0;
@@ -307,6 +316,7 @@ function applyTier(k,w){
 /* shortlist */
 let SEL;
 try { SEL = new Set(JSON.parse(localStorage.getItem('gift-shortlist-partner')||'[]')); } catch(e){ SEL = new Set(); }
+BOUGHT.forEach(id=>SEL.delete(id));
 function save(){ try { localStorage.setItem('gift-shortlist-partner', JSON.stringify([...SEL])); } catch(e){} }
 function tally(){
   const picked = ITEMS.filter(i=>SEL.has(i.id) && i.price!=null);
