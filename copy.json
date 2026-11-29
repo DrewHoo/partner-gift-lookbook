@@ -24,6 +24,21 @@
   "got_badge": "Bought",
   "got_note": "Already bought",
   "got_filter": "Already bought",
+ "review": {
+  "head": "Mark what you don’t want",
+  "body": "Tap “✕ Not for me” on any gift you’d rather not get. When you’re done, tap Copy message at the bottom of the screen and send it back.",
+  "nix": "✕ Not for me",
+  "nixed": "Marked · undo",
+  "filter": "✕ Marked",
+  "ttl": "Not for me",
+  "empty": "Nothing marked yet.",
+  "copy": "Copy message",
+  "copied": "Copied ✓",
+  "copy_fail": "Couldn’t copy",
+  "share": "Send…",
+  "clear_q": "Clear all your marks?",
+  "msg_head": "Please take these off the gift list:"
+ },
  "legend": "Prices and stock are as seen on November 27, 2026, and listings change; three Bookshop titles are backordered and their cards say so. Each card is tagged by when it pays off, this winter, before the move or in Michigan, and the filter sorts by that. Links go straight to the seller, and nothing is sponsored.",
  "sections": {
   "winter": {
