@@ -258,7 +258,7 @@ const BOUGHT = ["moss", "badge", "buttons", "treatpan", "The Blue Cotton Gown", 
 
 const ITEMS = [
  {"id": "icelantern", "sec": "winter", "rank": 1, "brand": "Wintercraft", "name": "Globe Ice Lantern deluxe kit", "url": "https://www.wintercraft.com/products/deluxe-kit", "via": "Wintercraft", "price": 29.99, "short": "Globe ice lantern kit", "variant": "Makes 12 hollow ice globes, soccer-ball to basketball size", "when": "now", "specs": ["Made in Minnesota", "Freezes outdoors or in a freezer"], "flags": ["Ships in a plain box this season"], "also": {"label": "Ice Luminary Magic, the book, $29.99", "url": "https://www.wintercraft.com/products/ice-luminary-magic-book"}, "imgs": ["https://cdn.shopify.com/s/files/1/0669/9969/products/wcdeluxekitcover12balloon1800px300dpi.jpg"]},
- {"id": "loupe", "sec": "winter", "rank": 2, "brand": "ASC Scientific", "name": "10× triplet hand lens, 21 mm", "url": "https://www.ascscientific.com/products/10x-21mm-triplet-hand-lens", "via": "ASC Scientific", "price": 14.75, "short": "10× hand lens", "variant": "A geologist’s loupe: snow crystals now, aphids and stamens later", "when": "now", "specs": ["Three-element lens", "Folds into its case"], "flags": [], "also": {"label": "Iwamoto 10×, made in Japan, $135", "url": "https://www.ascscientific.com/products/iwamoto-hand-lens"}, "imgs": ["https://cdn.shopify.com/s/files/1/0831/9742/8014/products/10x-21mm-1.jpg", "https://cdn.shopify.com/s/files/1/0831/9742/8014/products/10x-21mm-2.jpg", "https://cdn.shopify.com/s/files/1/0831/9742/8014/products/10x-21mm-3.jpg"]},
+ {"id": "loupe", "sec": "winter", "rank": 2, "brand": "ASC Scientific", "name": "10× triplet hand lens, 21 mm", "url": "https://www.ascscientific.com/products/10x-21mm-triplet-hand-lens", "via": "ASC Scientific", "price": 14.75, "short": "10× hand lens", "variant": "A geologist’s loupe: snow crystals now, aphids and stamens later", "when": "now", "specs": ["Three-element lens", "Folds into its case"], "flags": [], "also": {"label": "Iwamoto 10×, made in Japan, $135", "url": "https://www.ascscientific.com/products/iwamoto-hand-lens"}, "imgs": ["https://cdn.shopify.com/s/files/1/0831/9742/8014/products/10x-21mm-1.jpg", "https://cdn.shopify.com/s/files/1/0831/9742/8014/products/10x-21mm-2.jpg", "https://cdn.shopify.com/s/files/1/0831/9742/8014/products/10x-21mm-3.jpg"], "spokenFor": true},
  {"id": "moss", "sec": "winter", "brand": "Robin Wall Kimmerer", "name": "Gathering Moss", "url": "https://bookshop.org/p/books/gathering-moss-a-natural-and-cultural-history-of-mosses-robin-wall-kimmerer/dcc7a63d6e4517d0", "via": "Bookshop.org", "price": 17.66, "short": "Gathering Moss", "variant": "Paperback · a bryologist on the plants that stay green in January", "when": "now", "specs": ["Reads best with a hand lens nearby"], "flags": ["She may own Braiding Sweetgrass; this is the earlier book"], "imgs": ["https://images-us.bookshop.org/ingram/9780870714993.jpg"], "rank": 3},
  {"id": "snowflakes", "sec": "winter", "rank": 4, "brand": "Kenneth Libbrecht", "name": "Field Guide to Snowflakes", "url": "https://bookshop.org/p/books/field-guide-to-snowflakes-kenneth-george-libbrecht/96408bf4a56d98d1?ean=9780760349427", "via": "Bookshop.org", "price": 21.99, "short": "Field Guide to Snowflakes", "variant": "Paperback · by the Caltech physicist who grows them", "when": "now", "specs": ["35 crystal types, with photographs"], "flags": [], "imgs": ["https://images-us.bookshop.org/ingram/9780760349427.jpg"]},
  {"id": "hyacinth", "sec": "winter", "rank": 5, "brand": "Little Red Nursery", "name": "Glass bulb-forcing vase and pre-chilled hyacinths", "url": "https://www.littlerednursery.com/products/bulb-vase-glass", "via": "Little Red Nursery", "price": 36.71, "short": "Forcing vase and hyacinths", "variant": "Vase $24.99, plus five pre-chilled Delft Blue bulbs, $11.72 at Tulip World", "priceNote": "vase and bulbs", "when": "now", "specs": ["Bulb sits above water; roots show through the glass", "Blooms 6 to 8 weeks after starting"], "flags": ["Bulbs ship in December", "Hyacinth bulbs are toxic to dogs"], "also": {"label": "The bulbs at Tulip World", "url": "https://tulipworld.com/delft-blue-hyacinths-pre-chilled.aspx"}, "also2": {"label": "Mouth-blown footed vase, $148", "url": "https://www.gardenheir.com/products/mouth-blown-hyacinth-bulb-forcing-vase"}, "imgs": ["https://cdn.shopify.com/s/files/1/0831/6852/6611/files/bd4454b25b42fd0f3c64058f9fe0ca68fc116be6f699350024ad218697133fa1.jpg", "https://cdn.shopify.com/s/files/1/0831/6852/6611/files/845ded90fb5a468b5d99961db41bd35e9fbc4b1ddedf283e01c316f19c859ef1.jpg", "https://cdn.shopify.com/s/files/1/0831/6852/6611/files/16fd901ace37364d0526c997fad16d1fe665cb2c9e4482de15f18e717c172413.jpg", "https://www.tulipworld.com/Shared/Images/Product/Delft-Blue-Hyacinths-Pre-Chilled/47039-delft-blue-hyacinths-pre-chilled.jpg"]},
@@ -380,6 +380,7 @@ const REVIEW = new URLSearchParams(location.search).has('review');
 if (REVIEW) document.documentElement.classList.add('review');
 const RV = COPY.review || {};
 const isGot = id => !REVIEW && BOUGHT.includes(id);
+const isSpokenFor = it => !REVIEW && it.spokenFor;
 const WHENLAB = {now:'This winter',move:'Before the move',mi:'In Michigan'};
 
 const $ = (s,el=document) => el.querySelector(s);
@@ -406,8 +407,10 @@ function card(it){
       ${imgs.length>1?`<div class="thumbs">${imgs.map((im,i)=>`<img src="${im.t}" data-disp="${im.d}" data-full="${im.full}" class="${i?'':'on'}" alt="" loading="lazy">`).join('')}</div>`:''}`
     : `<div class="noimg"><span>${esc(it.tile||it.name)}</span></div>`;
   const got = isGot(it.id);
-  return `<article class="card${got?' bought':''}" id="card-${it.id}" data-id="${it.id}" data-price="${it.price??''}" data-when="${it.when||''}" data-got="${got?1:''}">
-    <span class="rank">#${it.rank}</span>${got?`<span class="got">✓ ${esc(COPY.got_badge)}</span>`:''}${REVIEW?`<button class="nix" type="button" aria-pressed="false">${esc(RV.nix)}</button>`:''}
+  const spokenFor = isSpokenFor(it);
+  const status = got ? `✓ ${COPY.got_badge}` : spokenFor ? 'Spoken for' : '';
+  return `<article class="card${got?' bought':''}" id="card-${it.id}" data-id="${it.id}" data-price="${it.price??''}" data-when="${it.when||''}" data-got="${got?1:''}" data-spoken-for="${spokenFor?1:''}">
+    <span class="rank">#${it.rank}</span>${status?`<span class="got">${esc(status)}</span>`:''}${REVIEW?`<button class="nix" type="button" aria-pressed="false">${esc(RV.nix)}</button>`:''}
     <div class="media">${media}</div>
     <div class="body">
       <div class="shop">${it.brand===it.via?esc(it.brand):esc(it.brand)+' · '+esc(it.via)}</div>
@@ -417,7 +420,7 @@ function card(it){
       <div class="chips">${chips}</div>
       <p class="note">${esc((COPY.notes||{})[it.id]||'')}</p>
       ${it.rating?`<div class="rating">${esc(it.rating)}</div>`:''}
-      <div class="actions">${got?`<span class="gotnote">${esc(COPY.got_note)}</span>`:`
+      <div class="actions">${status?`<span class="gotnote">${got?esc(COPY.got_note):'Someone is planning to buy this'}</span>`:`
         <a class="buy" href="${it.url}" target="_blank" rel="noopener">${esc(it.cta||((REVIEW?'See it at ':'Buy at ')+(host.length>16?it.via:host)))} ↗</a>
         ${[it.also,it.also2].filter(Boolean).map(a=>`<a class="buy alt" href="${a.url}" target="_blank" rel="noopener">${esc(a.label)} ↗</a>`).join('')}
         ${it.price!=null&&!REVIEW?`<button class="add" type="button" aria-pressed="false">+ Shortlist</button>`:''}`}
@@ -461,7 +464,7 @@ function render(){
       <div><b>${esc(it.short||it.name)}</b><span>${it.priceLabel?esc(it.priceLabel):money(it.price)}</span></div></a>`).join('');
 
   $('#filters').insertAdjacentHTML('beforeend', TIERS.map(([k,l,f])=>{
-    const n = ITEMS.filter(i=>k==='all'||(!isGot(i.id)&&i.price!=null&&f(i.price))).length;
+    const n = ITEMS.filter(i=>k==='all'||(!isGot(i.id)&&!isSpokenFor(i)&&i.price!=null&&f(i.price))).length;
     return n ? `<button class="fchip" type="button" data-tier="${k}" aria-pressed="${k==='all'}">${l} · ${n}</button>` : '';
   }).join('') + (REVIEW ? `<button class="fchip nixchip" type="button" data-tier="nix" aria-pressed="false">${esc(RV.filter)} · <span id="nixN">0</span></button>`
       : ITEMS.some(i=>BOUGHT.includes(i.id)) ? `<button class="fchip gotchip" type="button" data-tier="got" aria-pressed="false">✓ ${esc(COPY.got_filter)} · ${ITEMS.filter(i=>BOUGHT.includes(i.id)).length}</button>` : ''));
@@ -488,7 +491,8 @@ function applyTier(k,w){
     s.querySelectorAll('.card').forEach(c=>{
       const p = c.dataset.price===''?null:+c.dataset.price;
       const got = c.dataset.got==='1';
-      const show = (k==='all' || (k==='got' ? got : k==='nix' ? NIX.has(c.dataset.id) : !got && p!=null && f(p))) && (WHEN==='all' || c.dataset.when===WHEN); c.hidden = !show; if (show) n++;
+      const available = !got && c.dataset.spokenFor!=='1';
+      const show = (k==='all' || (k==='got' ? got : k==='nix' ? NIX.has(c.dataset.id) : available && p!=null && f(p))) && (WHEN==='all' || c.dataset.when===WHEN); c.hidden = !show; if (show) n++;
     });
     $('[data-count]',s).textContent = n + (n===1?' pick':' picks');
     $('.empty',s).hidden = n>0;
@@ -530,6 +534,7 @@ async function copyMsg(btn){
 let SEL;
 try { SEL = new Set(JSON.parse(localStorage.getItem('gift-shortlist-partner')||'[]')); } catch(e){ SEL = new Set(); }
 BOUGHT.forEach(id=>SEL.delete(id));
+ITEMS.filter(isSpokenFor).forEach(i=>SEL.delete(i.id));
 function save(){ try { localStorage.setItem('gift-shortlist-partner', JSON.stringify([...SEL])); } catch(e){} }
 function tally(){
   if (REVIEW) return reviewTally();

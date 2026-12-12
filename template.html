@@ -257,6 +257,7 @@ const REVIEW = new URLSearchParams(location.search).has('review');
 if (REVIEW) document.documentElement.classList.add('review');
 const RV = COPY.review || {};
 const isGot = id => !REVIEW && BOUGHT.includes(id);
+const isSpokenFor = it => !REVIEW && it.spokenFor;
 const WHENLAB = {now:'This winter',move:'Before the move',mi:'In Michigan'};
 
 const $ = (s,el=document) => el.querySelector(s);
@@ -283,8 +284,10 @@ function card(it){
       ${imgs.length>1?`<div class="thumbs">${imgs.map((im,i)=>`<img src="${im.t}" data-disp="${im.d}" data-full="${im.full}" class="${i?'':'on'}" alt="" loading="lazy">`).join('')}</div>`:''}`
     : `<div class="noimg"><span>${esc(it.tile||it.name)}</span></div>`;
   const got = isGot(it.id);
-  return `<article class="card${got?' bought':''}" id="card-${it.id}" data-id="${it.id}" data-price="${it.price??''}" data-when="${it.when||''}" data-got="${got?1:''}">
-    <span class="rank">#${it.rank}</span>${got?`<span class="got">✓ ${esc(COPY.got_badge)}</span>`:''}${REVIEW?`<button class="nix" type="button" aria-pressed="false">${esc(RV.nix)}</button>`:''}
+  const spokenFor = isSpokenFor(it);
+  const status = got ? `✓ ${COPY.got_badge}` : spokenFor ? 'Spoken for' : '';
+  return `<article class="card${got?' bought':''}" id="card-${it.id}" data-id="${it.id}" data-price="${it.price??''}" data-when="${it.when||''}" data-got="${got?1:''}" data-spoken-for="${spokenFor?1:''}">
+    <span class="rank">#${it.rank}</span>${status?`<span class="got">${esc(status)}</span>`:''}${REVIEW?`<button class="nix" type="button" aria-pressed="false">${esc(RV.nix)}</button>`:''}
     <div class="media">${media}</div>
     <div class="body">
       <div class="shop">${it.brand===it.via?esc(it.brand):esc(it.brand)+' · '+esc(it.via)}</div>
@@ -294,7 +297,7 @@ function card(it){
       <div class="chips">${chips}</div>
       <p class="note">${esc((COPY.notes||{})[it.id]||'')}</p>
       ${it.rating?`<div class="rating">${esc(it.rating)}</div>`:''}
-      <div class="actions">${got?`<span class="gotnote">${esc(COPY.got_note)}</span>`:`
+      <div class="actions">${status?`<span class="gotnote">${got?esc(COPY.got_note):'Someone is planning to buy this'}</span>`:`
         <a class="buy" href="${it.url}" target="_blank" rel="noopener">${esc(it.cta||((REVIEW?'See it at ':'Buy at ')+(host.length>16?it.via:host)))} ↗</a>
         ${[it.also,it.also2].filter(Boolean).map(a=>`<a class="buy alt" href="${a.url}" target="_blank" rel="noopener">${esc(a.label)} ↗</a>`).join('')}
         ${it.price!=null&&!REVIEW?`<button class="add" type="button" aria-pressed="false">+ Shortlist</button>`:''}`}
@@ -338,7 +341,7 @@ function render(){
       <div><b>${esc(it.short||it.name)}</b><span>${it.priceLabel?esc(it.priceLabel):money(it.price)}</span></div></a>`).join('');
 
   $('#filters').insertAdjacentHTML('beforeend', TIERS.map(([k,l,f])=>{
-    const n = ITEMS.filter(i=>k==='all'||(!isGot(i.id)&&i.price!=null&&f(i.price))).length;
+    const n = ITEMS.filter(i=>k==='all'||(!isGot(i.id)&&!isSpokenFor(i)&&i.price!=null&&f(i.price))).length;
     return n ? `<button class="fchip" type="button" data-tier="${k}" aria-pressed="${k==='all'}">${l} · ${n}</button>` : '';
   }).join('') + (REVIEW ? `<button class="fchip nixchip" type="button" data-tier="nix" aria-pressed="false">${esc(RV.filter)} · <span id="nixN">0</span></button>`
       : ITEMS.some(i=>BOUGHT.includes(i.id)) ? `<button class="fchip gotchip" type="button" data-tier="got" aria-pressed="false">✓ ${esc(COPY.got_filter)} · ${ITEMS.filter(i=>BOUGHT.includes(i.id)).length}</button>` : ''));
@@ -365,7 +368,8 @@ function applyTier(k,w){
     s.querySelectorAll('.card').forEach(c=>{
       const p = c.dataset.price===''?null:+c.dataset.price;
       const got = c.dataset.got==='1';
-      const show = (k==='all' || (k==='got' ? got : k==='nix' ? NIX.has(c.dataset.id) : !got && p!=null && f(p))) && (WHEN==='all' || c.dataset.when===WHEN); c.hidden = !show; if (show) n++;
+      const available = !got && c.dataset.spokenFor!=='1';
+      const show = (k==='all' || (k==='got' ? got : k==='nix' ? NIX.has(c.dataset.id) : available && p!=null && f(p))) && (WHEN==='all' || c.dataset.when===WHEN); c.hidden = !show; if (show) n++;
     });
     $('[data-count]',s).textContent = n + (n===1?' pick':' picks');
     $('.empty',s).hidden = n>0;
@@ -407,6 +411,7 @@ async function copyMsg(btn){
 let SEL;
 try { SEL = new Set(JSON.parse(localStorage.getItem('gift-shortlist-partner')||'[]')); } catch(e){ SEL = new Set(); }
 BOUGHT.forEach(id=>SEL.delete(id));
+ITEMS.filter(isSpokenFor).forEach(i=>SEL.delete(i.id));
 function save(){ try { localStorage.setItem('gift-shortlist-partner', JSON.stringify([...SEL])); } catch(e){} }
 function tally(){
   if (REVIEW) return reviewTally();
